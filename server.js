@@ -1,12 +1,16 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
+
 const connectDB = require('./config/db');
 
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_URL || '*', // Will set this later
+  credentials: true
+}));
 app.use(express.json());
 
 // Connect to Database
@@ -20,9 +24,15 @@ app.get('/', (req, res) => {
   });
 });
 
-// Routes (we'll add these next)
-// app.use('/api/auth', require('./routes/userRoutes'));
-// app.use('/api/tasks', require('./routes/taskRoutes'));
+// Routes
+app.use('/api/tasks', require('./routes/taskRoutes'));
+app.use('/api/auth', require('./routes/userRoutes')); // We'll add this later
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: 'Something went wrong!' });
+});
 
 // Start Server
 const PORT = process.env.PORT || 5000;

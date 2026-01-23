@@ -21,5 +21,13 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.11"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prachikarad/task-management-app.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Prachikarad/task-management-app/issues"
+  },
+  "homepage": "https://github.com/Prachikarad/task-management-app#readme"
 }

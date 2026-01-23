@@ -1,7 +1,13 @@
 const express = require('express');
 const router = express.Router();
+const { register, login, getMe } = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
 
-// User routes will be defined here
-// Example: POST /register, POST /login
+// Public routes
+router.post('/register', register);
+router.post('/login', login);
+
+// Protected route
+router.get('/me', authMiddleware, getMe);
 
 module.exports = router;
