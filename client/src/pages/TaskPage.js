@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import TaskItem from '../components/TaskItem';
@@ -16,20 +16,7 @@ const TaskPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('newest');
 
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      navigate('/login');
-      return;
-    }
-    fetchTasks();
-  }, [navigate]);
-
-  useEffect(() => {
-    filterAndSortTasks();
-  }, [tasks, filter, searchQuery, sortBy]);
-
-  const fetchTasks = async () => {
+  const fetchTasks = useCallback(async () => {
     try {
       setLoading(true);
       const data = await taskService.getTasks();
@@ -45,9 +32,9 @@ const TaskPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
 
-  const filterAndSortTasks = () => {
+  const filterAndSortTasks = useCallback(() => {
     let result = [...tasks];
 
     // Apply status filter
@@ -83,7 +70,20 @@ const TaskPage = () => {
     });
 
     setFilteredTasks(result);
-  };
+  }, [tasks, filter, searchQuery, sortBy]);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+    fetchTasks();
+  }, [navigate, fetchTasks]);
+
+  useEffect(() => {
+    filterAndSortTasks();
+  }, [filterAndSortTasks]);
 
   const handleAddTask = () => {
     setEditingTask(null);
